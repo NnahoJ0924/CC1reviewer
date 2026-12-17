@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CC1 Reviewer</title>
+<meta name="claude:search" content="A pink study reviewer for Clinical Chemistry 1 with multiple-choice quizzes, typed active recall, flashcard spaced-repetition daily review, bookmarks, progress dashboard and light, dark or system themes. Similar to a flashcard and quiz app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff3f7;--card:#fff;--ink:#4a2c3a;--mute:#957283;--pk:#f6b4cb;--pk2:#e0709a;--soft:#ffe4ed;--ok:#4cae82;--bad:#e0536f;--sh:0 8px 26px rgba(224,112,154,.16);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1317;--card:#2a1c23;--ink:#f4dde6;--mute:#b995a5;--pk:#8a4a64;--pk2:#d98aa9;--soft:#38242d;--sh:0 8px 26px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1317;--card:#2a1c23;--ink:#f4dde6;--mute:#b995a5;--pk:#8a4a64;--pk2:#d98aa9;--soft:#38242d;--sh:0 8px 26px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{padding:16px 16px 6px;max-width:980px;margin:auto}
+.brand{font-size:1.4rem;font-weight:800;color:var(--pk2)}.brand small{display:block;font-size:.8rem;color:var(--mute);font-weight:500}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;text-decoration:none;color:var(--ink);background:var(--card);padding:8px 14px;border-radius:99px;box-shadow:var(--sh);font-size:.9rem}
+nav a.on{background:var(--pk2);color:#fff}
+main{max-width:980px;margin:auto;padding:10px 16px 40px}
+h1{font-size:1.5rem;margin:.4em 0}h2{font-size:1.15rem;margin:.3em 0 .6em}h3{margin:.2em 0}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--sh);margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.grid.w{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.stat{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--sh);text-align:center}.stat b{display:block;font-size:1.8rem;color:var(--pk2)}.stat span{color:var(--mute);font-size:.85rem}
+.btn{border:0;border-radius:99px;padding:10px 18px;background:var(--pk2);color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;margin:4px 4px 4px 0}
+.btn.alt{background:var(--soft);color:var(--ink)}.btn:disabled{opacity:.5}
+select,textarea,input{font:inherit;color:var(--ink);background:var(--soft);border:2px solid var(--pk);border-radius:14px;padding:9px 12px;margin:4px 6px 4px 0;max-width:100%}textarea{width:100%;min-height:80px}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--pk2);border-radius:9px}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:.85rem;gap:8px}
+.star{background:none;border:0;font-size:1.4rem;color:var(--pk2);cursor:pointer}
+.ch{display:block;width:100%;text-align:left;border:2px solid var(--pk);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;margin:8px 0;font:inherit;cursor:pointer}
+.ch b{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--soft);margin-right:10px}
+.ch.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}.ch.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.fb{border-radius:16px;padding:12px 16px;background:var(--soft);margin-top:12px}.fb.g h3{color:var(--ok)}.fb.r h3{color:var(--bad)}.fb li{margin:6px 0}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0}.row>div:first-child{flex:1}
+.tag{font-size:.75rem;background:var(--soft);border-radius:99px;padding:2px 10px;color:var(--mute)}
+.days{display:flex;gap:6px;align-items:flex-end;height:90px}.days div{flex:1;text-align:center;font-size:.7rem;color:var(--mute)}.days i{display:block;background:var(--pk2);border-radius:8px 8px 0 0;min-height:3px;margin-bottom:3px}
+.ans{background:var(--soft);border-radius:14px;padding:10px 14px;margin:10px 0}
+</style></head><body>
+<header><div class="brand">🌸 CC1 Reviewer<small>Clinical Chemistry 1 · built from your lecture notes</small></div><nav id="nav"></nav></header>
+<main id="app"></main>
+<script>
+/* ===== DATA: [topic, difficulty 1-3, question, answer, explanation]. Add more rows to grow the bank. ===== */
+const TOP={OV:"Overview of Clinical Chemistry",MA:"Laboratory Mathematics",SU:"Lab Supplies, Chemicals & Reagents",QC:"Quality Assurance & Control",CH:"Carbohydrates",LI:"Lipids & Lipoproteins",AT:"Analytical Techniques & Instrumentation",KI:"Kidney Function & NPN",LV:"Liver Function"};
+const D=[
+["OV",1,"The word “clinical” comes from the Greek “kline”, meaning what?","Bed","Clinical comes from the Greek “kline”, which means bed."],
+["OV",1,"Biologically important substances measured in body fluids are called what?","Analytes","Clinical chemistry measures amounts of analytes such as glucose, lipids and proteins."],
+["OV",1,"Which 1988 law sets quality standards for all clinical laboratories, wherever the test is done?","CLIA","The Clinical Laboratory Improvement Amendments of 1988 ensure accurate, reliable and timely results."],
+["OV",1,"Simple tests cleared by the FDA for home use, such as a pregnancy test, are called what?","Waived tests","Waived tests are simple procedures cleared for home use."],
+["OV",2,"Moderately and highly complex tests that need operator skill, reagent preparation and automation are called what?","Nonwaived tests","Nonwaived tests are regulated for proficiency testing, QC, personnel and quality assurance."],
+["OV",2,"Which act guides safe equipment operation and the handling and storing of chemical hazards?","OSHA","The Occupational Safety and Health Act covers safe testing processes and chemical hazards."],
+["OV",2,"Which specimen is needed for HbA1c, while most other tests use serum?","Whole blood","Your notes state whole blood is used for HbA1c; the rest use serum."],
+["MA",1,"What is the SI base unit for amount of substance?","Mole","The mole (mol) is the SI base unit for amount of substance."],
+["MA",2,"How many significant figures does 540 (no decimal shown) have?","2","Trailing zeros in a whole number with no decimal shown are not significant."],
+["MA",2,"How many significant figures does 540. (decimal shown) have?","3","Trailing zeros in a whole number with the decimal shown are significant."],
+["MA",2,"How many significant figures does 0.00120 have?","3","Leading zeros are placeholders; the trailing zero after the decimal counts."],
+["MA",1,"How many significant figures does 0.003 have?","1","Zeros to the left of the first nonzero digit are not significant."],
+["MA",1,"How many significant figures does 1001 have?","4","Zeros between nonzero numbers are significant."],
+["MA",2,"A 355 g saline solution contains 36.5 g NaCl. What is the % w/w?","10.3%","36.5 ÷ 355 × 100 = 10.28, rounded to the nearest tenth."],
+["MA",2,"What is the % v/v of 350 mL rubbing alcohol in 500 mL of solution?","70.0%","350 ÷ 500 × 100 = 70.0%."],
+["MA",1,"What is the molarity of 8 moles of sugar in 4 L of solution?","2.0 M","Molarity = moles of solute ÷ liters of solution = 8 ÷ 4."],
+["MA",2,"What is the molarity of 5 moles of solute in 250 mL of solution?","20.0 M","250 mL = 0.25 L, so 5 ÷ 0.25 = 20."],
+["MA",2,"How is equivalent weight computed?","GMW ÷ valence","Equivalent weight equals gram molecular weight divided by valence."],
+["MA",2,"How can normality be computed from molarity?","Molarity × valence","Normality = molarity × valence."],
+["MA",1,"What is the valence of H₂SO₄?","2","For acids, count the hydrogen ions."],
+["MA",2,"What is the valence of Ba(OH)₂?","2","For bases, count the hydroxide ions."],
+["MA",3,"What is the gram molecular weight of KMnO₄ in the notes’ worked example?","158.0 g","K 39.1 + Mn 54.9 + four O (64) = 158.0 g."],
+["MA",3,"% w/v is grams of solute divided by what, times 100?","Volume of solution (mL)","% w/v = grams of solute ÷ mL of solution × 100."],
+["SU",2,"Which glass, also called Corex, is about 6× stronger than borosilicate?","Aluminosilicate","It also resists clouding from alkali and scratching."],
+["SU",1,"Pyrex and Kimax are brands of which glass?","Borosilicate","Borosilicate resists thermal shock and chemical attack and can be autoclaved."],
+["SU",2,"Which soda-lime glass is the least expensive but resists sudden temperature changes poorly?","Flint glass","It has only fair chemical resistance and can release alkali."],
+["SU",2,"Which glass is used for highly alkaline solutions but has poor heat resistance?","Boron-free glass","It is alkali resistant and not autoclavable."],
+["SU",3,"Which glass is used for high-precision analytic work, optical reflectors and mirrors?","High silica glass","It tolerates heat, chemicals and electricity and has excellent optical properties."],
+["SU",2,"Which amber or red glass protects light-sensitive analytes such as bilirubin standards?","Low actinic glass","It decreases exposure to light."],
+["SU",3,"What is the melting point of Teflon (PTFE)?","327 °C","About 327 °C (620 °F); very heat and chemical resistant, used for stopcocks."],
+["SU",3,"Which two plastics in the notes’ table are NOT autoclavable?","Polystyrene and polyethylene","Polypropylene, polycarbonate and Teflon are autoclavable."],
+["SU",2,"Which flask has one calibration mark, a pear shape, and should not be used to store solutions?","Volumetric flask","It is used to prepare standards and reagents at room temperature (20–25 °C)."],
+["SU",3,"You need to measure 3 mL. Which graduated cylinder capacity do the notes advise?","5 mL","Choose the graduate closest in size; avoid below 5 mL or 10% of capacity."],
+["SU",2,"Sahli hemoglobin and Lang-Levy pipettes are examples of which design?","To contain (TC)","TC pipettes hold a volume; liquid clings to the walls."],
+["SU",2,"Serologic, Mohr and volumetric transfer pipettes are examples of which design?","To deliver (TD)","TD pipettes are more accurate and precise."],
+["SU",3,"A pipette with two continuous small rings or an etched ring near the mouth has which drainage type?","Blow-out","Blow-out pipettes need an aspirator bulb to expel the last drop."],
+["SU",3,"Which measuring pipette has no graduations at the tip and is self-draining?","Mohr","Serologic pipettes are graduated to the tip and are blow-out."],
+["SU",2,"Which transfer pipette is used for viscous fluids such as blood?","Ostwald-Folin","Volumetric pipettes are for non-viscous fluids."],
+["SU",2,"What volume range can micropipettes dispense?","1 to 1000 µL","1000 µL equals 1 mL."],
+["SU",3,"Which micropipette has a piston touching the sample, no disposable tip, and risk of cross-contamination?","Positive displacement","Air displacement micropipettes use disposable tips so the sample never touches the plunger."],
+["SU",1,"Centrifugal force depends on which three variables?","Mass, speed and radius","RCF is the force on the sample, RPM is speed, radius is distance to the tube bottom."],
+["SU",2,"Which centrifuge gives tightly packed flat sediment and suits serum separator tubes?","Horizontal-head (swinging bucket)","Angle-head makes a slanted sediment and decantation is not recommended."],
+["SU",2,"At what angle are tubes fixed in an angle-head centrifuge?","25 to 40 degrees","They stay at this angle while spinning and can reach higher speeds."],
+["SU",2,"Which centrifuge can reach 100,000 rpm and is refrigerated to reduce heat?","Ultracentrifuge","Refrigeration protects the sample from heat."],
+["SU",1,"Which device measures centrifuge speed in rpm?","Tachometer","It should be calibrated regularly."],
+["SU",1,"What is the primary use of a desiccant?","Preventing moisture absorption","Desiccants are used in an airtight desiccator for drying."],
+["SU",2,"Which reagent grade has very high purity and suits QC, QA and primary standards?","Analytic reagent grade","It is recommended for qualitative and quantitative analysis."],
+["SU",3,"Which grade is for industrial use and never for clinical settings?","Technical (commercial) grade","It is not pure enough to be an analytic reagent."],
+["SU",3,"Which grade does not specify impurity limits and suits teaching or general lab work?","Chemically pure","Also called pure or laboratory grade; not for sensitive procedures or QA."],
+["SU",3,"What is the ACS purity tolerance for a primary standard?","100 ± 0.02%","A primary standard is the purest of the reference materials."],
+["SU",2,"Which standard has its concentration determined by comparison with a primary standard?","Secondary standard","It has lower purity than the primary standard."],
+["QC",2,"Which solution has one known constituent, is 100% pure, and is used for accuracy?","Standard solution","A control solution has several known constituents."],
+["QC",2,"Which solution is made from human or bovine blood and checks accuracy and precision?","Control solution","Controls come as normal and abnormal (pathologic)."],
+["QC",2,"Which solution has no specimen but contains reagent and sets the reading to zero?","Blank","The blank is used for accuracy."],
+["QC",2,"At what temperature may lyophilized QC material be frozen?","−20 °C","Reconstituted material is stored at 2–8 °C."],
+["QC",1,"Which statistic measures random error and is inversely related to precision?","Standard deviation","SD states the extent of variation around the mean."],
+["QC",2,"The coefficient of variation (CV) is SD divided by the mean and expressed as what?","A percentage (index of precision)","CV = SD ÷ mean × 100."],
+["QC",2,"By the empirical rule, what percentage of data falls within ±2 SD?","95%","±1 SD is 68% and ±3 SD is 99%."],
+["QC",1,"Which QC chart is the most commonly used?","Levey-Jennings chart","It lets multiple rules be applied without a computer."],
+["QC",3,"Which chart is the earliest indicator of systematic error and is out of control when its slope exceeds 45°?","CUSUM","It identifies continuous bias, often with the V-mask."],
+["QC",3,"Which plot compares high and low control results from different laboratories and detects systematic errors?","Youden (twin) plot","It is also called the two-mean chart."],
+["QC",2,"Control values rising or falling over six consecutive days form what pattern?","Trend","Causes include deteriorating reagent or changed standard concentration."],
+["QC",2,"Control values lying on one side of the mean for six consecutive days form what pattern?","Shift","Causes include deteriorated standard or improper calibration."],
+["QC",3,"How many outliers in 20 days make a method out of control?","2 or more","One outlier in 20 days is still in control."],
+["QC",2,"Which parameters are checked for random error?","SD and CV","Random error affects precision."],
+["QC",2,"Which parameter is checked for systematic error?","Mean","Systematic error is determinate and shifts the mean."],
+["QC",2,"Which Westgard rule is broken when one control exceeds the mean ±3 SD (random error)?","1-3s","It is a rejection rule."],
+["QC",3,"Which Westgard rule flags two consecutive controls beyond ±2 SD, due to systematic error?","2-2s","It may also come from a calibration or reagent error."],
+["QC",3,"Which Westgard rule flags one control above +2 SD and another below −2 SD?","R-4s","It indicates random error or increased imprecision."],
+["QC",3,"Which Westgard rule is broken by 10 consecutive results on the same side of the mean?","10x","It is a rejection rule."],
+["QC",3,"Which Westgard rule flags four consecutive controls beyond 1 SD (systematic error)?","4-1s","It points to systematic error."],
+["QC",2,"Which statistical test checks for a significant difference between the means of two groups?","T-test","The F-test compares the SDs of two groups."],
+["QC",2,"Which statistical test checks for a significant difference between the SDs of two groups?","F-test","The T-test compares means."],
+["QC",3,"Which reference laboratory receives unknown drug-testing specimens?","East Avenue Medical Center (EAMC)","Per Department Order No. 393 s. 2000."],
+["QC",3,"Which reference laboratory is for clinical chemistry?","Lung Center of the Philippines (LCP)","Listed in your reference laboratory table."],
+["QC",3,"Which reference laboratory is for bacteriology?","RITM","Research Institute for Tropical Medicine."],
+["QC",3,"Which reference laboratory covers STDs such as HIV, hepatitis B and syphilis?","San Lazaro Hospital","Listed in your reference laboratory table."],
+["QC",2,"What corrects instrumental errors?","Calibration and proper maintenance","Instrumental errors come from the instrument itself."],
+["CH",1,"Which disaccharide is 1 glucose + 1 fructose?","Sucrose","Ordinary table sugar."],
+["CH",1,"Which disaccharide is 1 glucose + 1 galactose and is the principal sugar in milk?","Lactose","Lactose is the principal milk sugar."],
+["CH",1,"Which disaccharide is two glucose units, found in beer?","Maltose","Maltose is two glucose molecules."],
+["CH",2,"Which oligosaccharide is made of glucose, galactose and fructose?","Raffinose","Stachyose has four monosaccharides."],
+["CH",2,"What is the storage form of glucose in animals?","Glycogen","Starch is the plant storage form."],
+["CH",2,"What is the storage form of glucose in plants?","Starch","Cellulose is part of the plant cell wall."],
+["CH",2,"Which process makes glucose from non-carbohydrate sources such as amino acids and glycerol?","Gluconeogenesis","It cannot run continuously without causing toxic states."],
+["CH",2,"Which process converts excess glucose into glycogen?","Glycogenesis","Glycogenolysis is the reverse."],
+["CH",2,"Which process breaks glycogen down into glucose?","Glycogenolysis","It releases stored energy."],
+["CH",1,"Which hormone from pancreatic beta cells is the only hypoglycemic agent?","Insulin","It brings glucose into cells, lowering blood glucose."],
+["CH",1,"Which hyperglycemic hormone is made by alpha cells of the islets of Langerhans?","Glucagon","It is reciprocal to insulin."],
+["CH",3,"Which pancreatic cells produce somatostatin?","Delta cells","Somatostatin suppresses insulin and glucagon."],
+["CH",3,"What is the insulin reference value in the notes?","2.6–24.9 µIU/mL","Patient prep includes 12-hour fasting."],
+["CH",3,"What is the glucagon reference value in the notes?","25–50 pg/mL","Preparation is the same as for insulin."],
+["CH",3,"Which supplements should be avoided before insulin testing?","Biotin (vitamin B7)","Prep includes fasting, no smoking and no biotin-containing supplements."],
+["CH",2,"Which pancreatic enzyme degrades complex carbohydrates?","Pancreatic amylase","Lipase breaks down dietary fat."],
+["LI",1,"How many fatty acids does a triglyceride have on one glycerol?","Three","Triglycerides are neutral, water-insoluble lipids."],
+["LI",2,"How many esterified fatty acids does a phospholipid have on glycerol?","Two","The third position holds the head group."],
+["LI",3,"Which phospholipid, as dipalmitoyl form, acts as lung surfactant?","Lecithin (phosphatidylcholine)","It is one of the most abundant phospholipids."],
+["LI",2,"About what percentage of cholesterol is endogenous?","85%","About 15% comes from the diet."],
+["LI",3,"Cholesterol is synthesized from which molecule?","Acetyl CoA","Synthesis is mainly in the liver."],
+["LI",2,"Sunlight converts 7-dehydrocholesterol in the skin into what?","Vitamin D3","Cholesterol is a precursor of vitamin D."],
+["LI",3,"Cholesterol is converted into which compounds that promote fat absorption?","Bile salts","Examples are cholic and chenodeoxycholic acid."],
+["LI",3,"Which lipids are in the core of a lipoprotein?","Triglycerides and cholesteryl esters","Free cholesterol and phospholipids sit at the surface."],
+["LI",2,"What do trans fats do to LDL and HDL?","Raise LDL and lower HDL","This raises the risk of coronary heart disease."],
+["KI",2,"Which marker is a muscle-metabolism waste product, unaffected by diet and the most commonly performed?","Creatinine","Its value relates to muscle mass."],
+["KI",3,"Which substance is the most accurate measure of GFR (reference method)?","Inulin","It is filtered freely and neither secreted nor reabsorbed."],
+["KI",3,"What is the creatinine clearance range for males?","85–125 mL/min","Females: 75–112 mL/min."],
+["KI",3,"What is the creatinine clearance range for females?","75–112 mL/min","Males: 85–125 mL/min."],
+["KI",3,"Which marker comes from all nucleated cells, is completely reabsorbed, and is unaffected by diet, muscle mass, gender or age?","Cystatin C","It rises faster than creatinine in early GFR decline."],
+["KI",3,"Which muscle protein can overload the PCT in rhabdomyolysis and cause acute renal failure?","Myoglobin","It is released when muscle breaks down."],
+["KI",3,"Why is urea clearance an unreliable GFR measure?","Urea is variably reabsorbed in the tubules","It is freely filtered but its reabsorption depends on transit time."],
+["KI",3,"What is the reference inulin clearance for males?","127 mL/min","Females: 118 mL/min."],
+["KI",2,"What is the relationship between plasma creatinine and its clearance?","Inversely proportional","Higher plasma concentration means lower clearance."],
+["LV",2,"Which enzyme conjugates bilirubin in the endoplasmic reticulum?","UDP glucuronyl transferase","It adds glucuronic acid to form bilirubin diglucuronide."],
+["LV",1,"Which bilirubin form is water-insoluble and also called indirect?","Unconjugated bilirubin","It must be conjugated by the liver before excretion."],
+["LV",1,"Conjugated bilirubin is also known by what name?","Direct bilirubin","It is water-soluble and reacts promptly (one-minute bilirubin)."],
+["LV",3,"What is the reference range for total bilirubin?","0.2–1 mg/dL","Conjugated is 0–0.2 and unconjugated 0.2–0.8 mg/dL."],
+["LV",3,"What is the reference range for conjugated bilirubin?","0–0.2 mg/dL","Total bilirubin is 0.2–1 mg/dL."],
+["LV",3,"What is the conversion factor for bilirubin (conventional to SI)?","17.1","It is listed with the bilirubin reference values."],
+["LV",2,"Which proteins are NOT synthesized by the liver?","Immunoglobulins and adult hemoglobin","Almost all other proteins are made by the liver."],
+["LV",2,"Which pigment gives stool its brown color?","Stercobilin","It comes from urobilinogen, most of which leaves in the feces."],
+["LV",2,"Why is the liver called the “gatekeeper”?","Absorbed substances must first pass through it","This is the first-pass mechanism."],
+["LV",3,"Which liver microsomal enzyme system does much of the detoxification?","Cytochrome P-450","Detoxification involves oxidation, reduction, hydrolysis and more."],
+["LV",3,"How much bilirubin is made per day?","200–300 mg","It is mostly from the breakdown of heme."],
+["LV",2,"Deamination produces ammonium ions that the liver converts into what?","Urea","Urea is excreted by the kidney."],
+["AT",2,"According to Beer’s law, what happens to transmittance when concentration increases?","It decreases","Higher concentration gives higher absorbance and lower transmitted light."],
+["AT",1,"Which spectrophotometer part isolates a specific wavelength of light?","Monochromator","Kinds include prisms, diffraction gratings, filters and holographic gratings."],
+["AT",2,"Which monochromator is the most commonly used and has better resolution than a prism?","Diffraction grating","It is made by cutting grooves into a flat piece of crown glass."],
+["AT",3,"How many grooves per inch does a diffraction grating have?","15,000 to 30,000","The grooves are long, narrow cuts that bend wavelengths."],
+["AT",2,"Which monochromator is simple and inexpensive but not precise, using constructive interference?","Filter","It is made with semi-transparent silver films on both sides."],
+["AT",2,"What is any wavelength outside the band transmitted by the monochromator called?","Stray light","It limits maximum absorbance and commonly causes nonlinearity at high concentration."],
+["AT",3,"Which slit controls the bandpass of the light beam?","Exit slit","The narrower the bandpass, the greater the resolution."],
+["AT",2,"Which slit minimizes unwanted or stray light entering the monochromator?","Entrance slit","It prevents scattered light from getting in."],
+["AT",1,"What is the standard light path length of a cuvet?","1 cm","It is measured between the clear inner walls of the cuvet."],
+["AT",2,"Which cuvet material is the most commonly used (350–2000 nm)?","Aluminosilica glass","Quartz or plastic is used for visible and ultraviolet work."],
+["AT",2,"What should be done with a cuvet that has scratches on its optical surfaces?","Discard it","Scratches scatter light."],
+["AT",3,"Which photodetector is the simplest, least expensive and temperature sensitive?","Barrier layer (photovoltaic) cell","It is used in filter photometers with a wide bandpass."],
+["AT",2,"Which photodetector is the most commonly used for visible and UV and burns out in room light?","Photomultiplier tube","It has excellent sensitivity and rapid response."],
+["AT",3,"Which photodetector has excellent linearity and serves as a simultaneous multichannel detector?","Photodiode","It is less sensitive than the PMT."],
+["AT",3,"Which photodetector needs external voltage and has an anode and cathode in a glass case?","Phototube","It gives off electrons when light strikes it."],
+["AT",3,"How is the concentration of an unknown computed from absorbance readings?","Au × Cs ÷ As","Unknown = absorbance of unknown × concentration of standard ÷ absorbance of standard."],
+["AT",3,"Absorbance is mathematically derived from %T using which formula?","2 − log %T","A = 2 − log(%T)."],
+["AT",2,"Which lamp is the most common source for the visible and infrared regions?","Tungsten lamp","Deuterium discharge lamps are the common choice for UV."],
+["AT",2,"Which continuum light source is used for UV light?","Deuterium lamp","Xenon covers UV and visible; tungsten covers visible and infrared."],
+["AT",3,"Which light source is used in atomic absorption spectrophotometry?","Hollow cathode tube","It is a line source that emits a narrow band of radiation."],
+["AT",3,"Which kind of light source emits limited wavelengths and is highly selective and sensitive?","Line source","Examples are mercury and sodium vapor lamps, hollow cathode tubes and lasers."],
+["AT",2,"Flame emission photometry measures light emitted by which atoms?","Excited atoms (e.g., sodium and potassium)","Electrons move from a lower to a higher energy state."],
+["AT",3,"Which internal standards are used in flame emission photometry?","Lithium or cesium","They correct for variation in flame and atomizer characteristics."],
+["AT",3,"Atomic absorption spectrophotometry is used to measure what?","Unexcited trace metals","It measures light absorbed by atoms dissociated by heat."],
+["AT",2,"Which technique measures light blocked by particles and is used for CSF and urine proteins?","Turbidimetry","Nephelometry measures scattered light and is more sensitive for proteins."],
+["AT",3,"Which technique measures light scattered at 15–90° to quantify antigen–antibody complexes?","Nephelometry","It is more sensitive than turbidimetry for protein measurement."],
+["AT",2,"Which volumetric (titration) method is used for chloride testing?","Schales and Schales method","The EDTA titration method is used for calcium."],
+["AT",2,"Which titration method is used to measure calcium?","EDTA titration","An indicator signals the endpoint by a color change."],
+["AT",3,"Which filters are used to check wavelength accuracy?","Didymium or holmium oxide filters","A mercury lamp may also be used."],
+["AT",1,"In electrophoresis, proteins carry which charge and move toward which electrode?","Negative charge, toward the anode","The anode is (+) and the cathode is (−)."],
+["AT",2,"Which stain is the most sensitive for visualizing fractions?","Gold/silver stain","Coomassie blue is the choice for CSF proteins."],
+["AT",3,"Which stain is the choice for CSF proteins?","Coomassie blue","Gold/silver stain is the most sensitive."],
+["AT",2,"Which device scans and quantifies electrophoretic patterns by measuring stain absorbance?","Densitometer","It is the most common and reliable way to quantitate electrophoresis results."],
+["AT",3,"Which supporting gel is neutral, separates by charge, and does not bind protein?","Agarose gel","Polyacrylamide separates by charge and size."],
+["AT",3,"Which gel separates proteins into 20 fractions and is used to study isoenzymes?","Polyacrylamide gel","It is neutral and separates by charge and molecular size."],
+["AT",3,"At pH 8.6, which proteins move toward the cathode because of endosmosis?","Gamma globulins","This happens despite their negative charge."],
+["AT",2,"Which artifact appears when samples at the center of the gel migrate farther than those at the edges?","Smile artifact","It is frequently seen in gels."],
+["AT",3,"Which technique moves proteins through a pH gradient until they reach their isoelectric point?","Isoelectric focusing","It is ideal for proteins of identical size but different net charge."],
+["AT",3,"Which technique separates by electro-osmotic flow and uses nanoliter specimen volumes?","Capillary electrophoresis","Positive ions move faster and negative ions slower."],
+["AT",3,"Which gas chromatography component is the solid substance inside the column?","Stationary phase","The mobile phase is a gas that carries the sample."],
+["AT",3,"Which gases are used as the mobile phase in gas chromatography?","Helium, nitrogen or hydrogen","They carry the vaporized sample through the column."],
+["AT",3,"What is the gold standard for drug testing?","GC-MS","It uses an electron beam and selective ion monitoring for quantitation."],
+["AT",3,"Which method can detect 20 inborn errors of metabolism from a single blood spot?","Tandem mass spectrometry (MS/MS)","It couples two or more analyzers."],
+["AT",2,"Which is the most widely used liquid chromatography, also used for rapid HbA1c?","HPLC","It uses pressure for fast separations."],
+["AT",3,"Which chromatography separates molecules by size and shape (molecular sieve)?","Gel permeation / gel filtration","Large molecules are eluted rapidly."],
+["AT",3,"Which chromatography uses immobilized ligands in a “lock and key” binding?","Affinity chromatography","It separates a few solutes from unretained solutes."],
+["AT",3,"Which chromatography exchanges sample ions with charged groups on the stationary phase?","Ion exchange chromatography","It separates amino acids, proteins and nucleic acids."],
+["AT",3,"Which liquid-to-liquid chromatography separates therapeutic drugs and their metabolites?","Partition chromatography","A liquid stationary phase is coated on a solid support."],
+["LI",2,"Which lipoprotein, also called pre-beta, carries endogenous triglycerides from the liver to peripheral tissues?","VLDL","It is rich in triglycerides but forms no creamy layer on standing plasma."],
+["LI",2,"Which “bad cholesterol” lipoprotein can form foam cells, precursors of atherosclerotic plaques?","LDL","It carries cholesterol to peripheral tissues."],
+["LI",2,"Which “good cholesterol” lipoprotein returns cholesterol from peripheral cells to the liver?","HDL","It is the smallest and most dense."],
+["LI",3,"What is the optimal LDL value?","Below 100 mg/dL","100–129 is near optimal and 130–159 borderline high."],
+["LI",3,"At what HDL level is it considered protective?","Above 60 mg/dL","Below 35 mg/dL means high risk for CHD."],
+["LI",3,"What is the adult reference range for total cholesterol?","140–200 mg/dL","Triglyceride is 60–150 mg/dL."],
+["LI",3,"What is the adult reference range for triglycerides?","60–150 mg/dL","Total cholesterol is 140–200 mg/dL."],
+["LI",3,"Which lipoprotein, found in obstructive jaundice, indicates cholestasis?","Lipoprotein X","It contains Apo C and albumin."],
+["LI",3,"Which lipoprotein competes with plasminogen for fibrin, raising thrombosis risk?","Lipoprotein (a)","Levels above 30 mg/dL raise the risk of premature CHD and stroke."],
+["LI",3,"Which lipoprotein, also called VLDL remnant, is elevated in type III hyperlipoproteinemia?","IDL","It is also known as broad beta disease."],
+["LI",2,"Which lipoprotein is made in the intestine and carries dietary lipids?","Chylomicron","It forms the floating creamy layer in the standing plasma test."],
+["LI",3,"Which enzyme hydrolyzes chylomicron triglycerides into fatty acids and glycerol?","Lipoprotein lipase","It binds to proteoglycans such as heparan sulfate."],
+["LI",3,"Which transporters prevent excess cholesterol absorption (sitosterolemia)?","ABCG5 and ABCG8","Excess absorption can lead to atherosclerosis."],
+["LV",3,"Which bilirubin method is the most commonly used?","Jendrassik-Grof","It uses caffeine-benzoate as the accelerator."],
+["LV",3,"Which accelerator does the Malloy-Evelyn procedure use?","Methanol","Jendrassik-Grof uses caffeine-benzoate."],
+["LV",3,"What wavelength is used in the Malloy-Evelyn procedure?","560 nm","The end color is red-purple azobilirubin."],
+["LV",3,"What wavelength and end color does Jendrassik-Grof use?","600 nm and blue","Alkaline tartrate shifts azobilirubin to a blue color."],
+["LV",2,"Which reagent ends the Jendrassik-Grof reaction by destroying excess diazo reagent?","Ascorbic acid","Alkaline tartrate then intensifies the blue color."],
+["LV",2,"How is unconjugated (indirect) bilirubin obtained from lab results?","Total minus direct bilirubin","The lab measures total and direct (conjugated) bilirubin."],
+["LV",3,"How much does bilirubin decrease per hour in a specimen exposed to light?","30–50%","Samples must be protected from light."],
+["LV",3,"How long is bilirubin stable at 4 °C if separated from cells and kept in the dark?","1 week","It is stable 2 days at room temperature and indefinitely at −20 °C."],
+["KI",3,"Which marker is easily filtered and reabsorbed and rises with increased cellular turnover?","β2-microglobulin","It is elevated in proliferative diseases, inflammation and renal failure."],
+["KI",3,"What is the adult reference range of cystatin C?","0.5–1 mg/L","For those older than 64 it is 0.9–3.4 mg/L."],
+["KI",3,"What doses are given in the inulin clearance test?","25 mL of 10% inulin, then 500 mL of 1.5%","Inulin is given by IV injection."],
+["CH",3,"How many monosaccharides make up an oligosaccharide?","3 to 12","Polysaccharides have up to 200."],
+["CH",2,"Which two pancreatic hormones are the major controllers of blood glucose?","Insulin and glucagon","Insulin lowers and glucagon raises blood glucose."],
+["AT",2,"Electrophoresis separates proteins on the basis of what?","Their electric charge densities","The acidic and basic amino acids determine a protein’s net charge."],
+["AT",3,"What is the injection port temperature range in gas chromatography?","150–250 °C","Heat vaporizes the liquid sample so the carrier gas can carry it through the column."]
+];
+const F=D.map(([t,d,q,a,e])=>({t,d,q,a,e}));
+/* ===== STATE ===== */
+const LS=(()=>{try{return localStorage}catch(e){return{getItem(){return null},setItem(){}}}})();
+let S;try{S=JSON.parse(LS.getItem("ccrev")||"{}")}catch(e){S={}}
+Object.assign(S,{th:S.th||"system",p:S.p||{},bm:S.bm||[],d:S.d||{},log:S.log||[],np:S.np||10});
+const save=()=>{try{LS.setItem("ccrev",JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),app=$("#app");
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pc=(c,n)=>n?Math.round(100*c/n):0;
+const DIF=["","Easy","Medium","Difficult"];
+let Q=null,RV=null,RC=null,V={t:"all",d:"all",n:"all",rt:"all",rf:"all"};
+function theme(){const r=document.documentElement;S.th=="system"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",S.th)}
+/* ===== SPACED REPETITION ===== */
+function sched(p,r){if(r==1){p.iv=0;p.r=0;p.e=Math.max(1.3,p.e-.2);p.due=day()}else{p.r++;
+ p.iv=r==2?Math.max(1,Math.round(p.iv*1.2)):r==3?(p.r==1?1:p.r==2?3:Math.round(p.iv*p.e)):(p.r==1?4:Math.round(Math.max(p.iv,1)*p.e*1.3));
+ if(r==2)p.e=Math.max(1.3,p.e-.15);if(r==4)p.e+=.15;p.due=day(p.iv)}}
+const nxt=(i,r)=>{const c={...(S.p[i]||{e:2.5,iv:0,r:0})};sched(c,r);return c.iv?c.iv+(c.iv==1?" day":" days"):"today"};
+function rec(i,ok,r){const p=S.p[i]||(S.p[i]={e:2.5,iv:0,r:0,due:day(),c:0,w:0,h:[]});ok?p.c++:p.w++;
+ const t=S.d[day()]||(S.d[day()]={n:0,c:0});t.n++;if(ok)t.c++;sched(p,r);p.h.push([day(),r]);if(p.h.length>40)p.h.shift();save()}
+const missed=i=>{const p=S.p[i];return p&&p.h.length&&p.h[p.h.length-1][1]==1};
+const due=()=>Object.keys(S.p).filter(i=>S.p[i].due<=day()).map(Number);
+const fresh=()=>F.map((_,i)=>i).filter(i=>!S.p[i]);
+function stats(){let n=0,c=0,done=0,mast=0;const tp={};Object.keys(TOP).forEach(k=>tp[k]={c:0,w:0,m:0,n:0});
+ F.forEach((f,i)=>{tp[f.t].n++;const p=S.p[i];if(p){n+=p.c+p.w;c+=p.c;if(p.c+p.w)done++;tp[f.t].c+=p.c;tp[f.t].w+=p.w;if(p.iv>=21){mast++;tp[f.t].m++}}});
+ let s=0,o=S.d[day()]?0:-1;while(S.d[day(o)]){s++;o--}return{n,c,done,mast,s,tp}}
+/* ===== MCQ BUILDER (distractors + reasons come only from your notes) ===== */
+function mk(i){const f=F[i],nf=/\d/.test(f.a),seen=new Set([f.a]);
+ const c=F.map((g,j)=>({j,s:(g.t==f.t?2:0)+(/\d/.test(g.a)==nf?1:0)+Math.random()})).filter(x=>x.j!=i).sort((a,b)=>b.s-a.s),w=[];
+ for(const x of c){const g=F[x.j];if(!seen.has(g.a)){seen.add(g.a);w.push({t:g.a,ok:0,why:`This is not the answer here. “${g.a}” answers a different question from your notes: “${g.q}”`})}if(w.length==3)break}
+ return{i,ch:sh([{t:f.a,ok:1,why:f.e},...w])}}
+/* ===== VIEWS ===== */
+const sel=(k,opts)=>`<select data-s="${k}">${opts.map(([v,l])=>`<option value="${v}"${V[k]==v?" selected":""}>${l}</option>`).join("")}</select>`;
+const topOpts=[["all","All topics"],...Object.entries(TOP)],difOpts=[["all","All levels"],[1,"Easy"],[2,"Medium"],[3,"Difficult"]];
+const pages={
+home(){const s=stats(),dd=due().length,t=Object.entries(s.tp).filter(([k,v])=>v.c+v.w>0).sort((a,b)=>pc(a[1].c,a[1].c+a[1].w)-pc(b[1].c,b[1].c+b[1].w)).slice(0,3);
+ const up=[...Array(7)].map((_,k)=>Object.values(S.p).filter(p=>k?p.due==day(k):p.due<=day()).length),mx=Math.max(1,...up);
+ return`<h1>Hello, future medtech! 💗</h1><div class="grid">
+ <div class="stat"><b>🔥 ${s.s}</b><span>day streak</span></div><div class="stat"><b>${s.n}</b><span>questions answered</span></div>
+ <div class="stat"><b>${pc(s.c,s.n)}%</b><span>accuracy</span></div><div class="stat"><b>${s.done}/${F.length}</b><span>completed</span></div>
+ <div class="stat"><b>${s.mast}</b><span>mastered</span></div><div class="stat"><b>${dd}</b><span>due today</span></div></div>
+ <div class="card"><h2>Today</h2><a class="btn" href="#review">Daily review (${dd} due)</a><a class="btn alt" href="#mcq">Full quiz</a><a class="btn alt" href="#recall">Active recall</a></div>
+ <div class="grid w"><div class="card"><h2>Weak topics</h2>${t.length?t.map(([k,v])=>`<div class="row"><div>${TOP[k]}<div class="bar"><i style="width:${pc(v.c,v.c+v.w)}%"></i></div></div><b>${pc(v.c,v.c+v.w)}%</b></div>`).join(""):"<p>Answer a few questions and your weakest topics will show here.</p>"}</div>
+ <div class="card"><h2>Upcoming reviews</h2><div class="days">${up.map((n,k)=>`<div><i style="height:${n/mx*70}px"></i>${n}<br>${k?"+"+k+"d":"today"}</div>`).join("")}</div></div></div>`},
+subjects(){const s=stats();return`<h1>Subjects & topics</h1><div class="grid w">${Object.entries(TOP).map(([k,n])=>{const v=s.tp[k];return`<div class="card"><h2>${n}</h2><p class="tag">${v.n} questions</p><div class="bar"><i style="width:${pc(v.m,v.n)}%"></i></div><p>Accuracy ${pc(v.c,v.c+v.w)}% · Mastered ${v.m}/${v.n}</p><button class="btn" data-a="qt" data-v="${k}">MCQ quiz</button><button class="btn alt" data-a="rt" data-v="${k}">Recall</button></div>`}).join("")}</div>`},
+mcq(){if(!Q)return`<h1>MCQ Reviewer</h1><div class="card"><h2>Full quiz</h2><p>All ${F.length} questions in one quiz. Questions and choices are shuffled every time.</p><button class="btn" data-a="mfull">Start full quiz (${F.length})</button><h2>Custom quiz</h2>${sel("t",topOpts)}${sel("d",difOpts)}${sel("n",[["all","All questions"],[10,"10 questions"],[20,"20 questions"],[50,"50 questions"]])}<br><button class="btn" data-a="mstart">Start quiz</button></div>`;
+ if(Q.k>=Q.list.length){const p=pc(Q.score,Q.list.length);return`<h1>Quiz complete 🎉</h1><div class="card"><div class="stat"><b>${Q.score}/${Q.list.length}</b><span>${p}%</span></div><p>${p>=80?"Wonderful work!":p>=50?"Good progress — keep reviewing.":"Keep going, the review schedule will help."}</p>${Q.miss.length?`<button class="btn" data-a="qmiss">Practice ${Q.miss.length} missed</button>`:""}<button class="btn alt" data-a="mnew">New quiz</button></div>`}
+ const it=Q.list[Q.k],f=F[it.i],dn=Q.pick!==null,A="ABCD";
+ let h=`<div class="meta"><span>Question ${Q.k+1}/${Q.list.length}</span><span>Score ${Q.score}</span></div><div class="bar"><i style="width:${Q.k/Q.list.length*100}%"></i></div><div class="card"><div class="meta"><span>${TOP[f.t]} · ${DIF[f.d]}</span>${star(it.i)}</div><h2>${esc(f.q)}</h2>`;
+ h+=it.ch.map((c,n)=>`<button class="ch ${dn?(c.ok?"ok":n==Q.pick?"bad":""):""}" data-a="pick" data-v="${n}"${dn?" disabled":""}><b>${A[n]}</b>${esc(c.t)}</button>`).join("");
+ if(dn){h+=fb(it,Q.pick)+`<button class="btn" data-a="mnext">${Q.k+1<Q.list.length?"Next question →":"See results"}</button>`}
+ return h+"</div>"},
+recall(){if(!RC)return`<h1>Active recall</h1><div class="card"><p>No choices. Read the question, type what you remember, reveal the answer, then rate yourself. “Again” brings it back in this session.</p>${sel("rt",topOpts)}${sel("rf",[["all","All questions"],["miss","Only incorrect ones"],["bm","Bookmarked only"]])}<br><button class="btn" data-a="rstart">Start practice</button></div>`;return flash(RC,"Practice incorrect")},
+review(){const dq=due(),nw=fresh().length;if(!RV)return`<h1>Daily review</h1><div class="card"><div class="grid"><div class="stat"><b>${dq.length}</b><span>due now</span></div><div class="stat"><b>${Math.min(S.np,nw)}</b><span>new today</span></div></div><p>Flashcards scheduled by spaced repetition. Rate each card: <b>Again</b> brings it back right away, <b>Hard</b> and <b>Good</b> space it out, <b>Easy</b> pushes it furthest. Wrong quiz answers are scheduled automatically.</p><button class="btn" data-a="vstart"${dq.length+nw?"":" disabled"}>Start review</button></div>`;return flash(RV)},
+bookmarks(){return`<h1>Bookmarks</h1>${S.bm.length?`<button class="btn" data-a="bmq">Quiz bookmarked</button>`:""}${S.bm.map(i=>`<div class="card"><div class="meta"><span>${TOP[F[i].t]}</span>${star(i)}</div><b>${esc(F[i].q)}</b><div class="ans">${esc(F[i].a)}<br><small>${esc(F[i].e)}</small></div></div>`).join("")||'<div class="card">Tap ☆ on any question to save it here.</div>'}`},
+results(){const s=stats(),dk=[...Array(7)].map((_,k)=>day(k-6)),mx=Math.max(1,...dk.map(d=>(S.d[d]||{n:0}).n));
+ return`<h1>Results & progress</h1><div class="grid"><div class="stat"><b>${s.n}</b><span>answers</span></div><div class="stat"><b>${pc(s.c,s.n)}%</b><span>accuracy</span></div><div class="stat"><b>${s.mast}</b><span>mastered</span></div></div>
+ <div class="card"><h2>Last 7 days</h2><div class="days">${dk.map(d=>{const n=(S.d[d]||{n:0}).n;return`<div><i style="height:${n/mx*70}px"></i>${n}<br>${d.slice(5)}</div>`}).join("")}</div></div>
+ <div class="card"><h2>By topic</h2>${Object.entries(s.tp).map(([k,v])=>`<div class="row"><div>${TOP[k]}<div class="bar"><i style="width:${pc(v.c,v.c+v.w)}%"></i></div></div><b>${pc(v.c,v.c+v.w)}%</b></div>`).join("")}</div>
+ <div class="card"><h2>Quiz history</h2>${S.log.slice(-10).reverse().map(l=>`<div class="row"><span>${l.d} · MCQ</span><b>${l.s}/${l.n}</b></div>`).join("")||"No quizzes yet."}</div>`},
+settings(){return`<h1>Settings</h1><div class="card"><h2>Theme</h2>${["light","dark","system"].map(t=>`<button class="btn ${S.th==t?"":"alt"}" data-a="th" data-v="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}</div>
+ <div class="card"><h2>New cards per day</h2><input type="number" min="0" max="100" value="${S.np}" data-s="np"></div>
+ <div class="card"><h2>Backup</h2><textarea id="bk">${esc(JSON.stringify(S))}</textarea><br><button class="btn alt" data-a="imp">Import data</button><span id="msg"></span></div>
+ <div class="card"><h2>Reset</h2><button class="btn" data-a="reset">${V.rs?"Tap again to erase everything":"Reset all progress"}</button></div>`}};
+const fb=(it,pick)=>{const ok=it.ch[pick].ok,f=F[it.i],A="ABCD";return`<div class="fb ${ok?"g":"r"}"><h3>${ok?"✓ Correct!":"✗ Incorrect"}</h3><p><b>Concept:</b> ${esc(f.e)}</p>${ok?"":`<p><b>Why your answer (${A[pick]}) is wrong:</b> ${esc(it.ch[pick].why)}</p>`}<ul>${it.ch.map((c,n)=>`<li><b>${A[n]}. ${esc(c.t)}</b> — ${c.ok?"Correct. "+esc(c.why):"Incorrect. "+esc(c.why)}</li>`).join("")}</ul></div>`};
+const flash=(X,more)=>{if(!X.q.length)return`<h1>All done ✨</h1><div class="card"><p>You went through ${X.n} cards.</p>${more&&Object.keys(S.p).some(missed)?`<button class="btn" data-a="rmissed">${more}</button>`:""}<button class="btn alt" data-a="fnew" data-v="${X.m}">Back</button><a class="btn alt" href="#home">Dashboard</a></div>`;
+const i=X.q[0],f=F[i];return`<div class="meta"><span>${X.q.length} left</span><span>${TOP[f.t]}</span></div><div class="bar"><i style="width:${X.n/(X.n+X.q.length)*100}%"></i></div><div class="card"><div class="meta"><span>${DIF[f.d]} · ${S.p[i]?"Review":"New"}</span>${star(i)}</div><h2>${esc(f.q)}</h2><textarea id="ra"${X.show?" disabled":""} placeholder="Type what you remember (optional)…">${esc(X.txt||"")}</textarea>${X.show?`<div class="ans"><b>${esc(f.a)}</b><br><small>${esc(f.e)}</small></div><button class="btn alt" data-a="ftry" data-v="${X.m}">↺ Try again</button><p>How well did you recall it?</p>${[[1,"Again"],[2,"Hard"],[3,"Good"],[4,"Easy"]].map(([r,l])=>`<button class="btn ${r==1?"":"alt"}" data-a="rate" data-v="${X.m}${r}">${l}<br><small>${nxt(i,r)}</small></button>`).join("")}`:`<button class="btn" data-a="fshow" data-v="${X.m}">Reveal answer</button>`}</div>`};
+const FX=m=>m=="RC"?RC:RV;
+const star=i=>`<button class="star" data-a="bm" data-v="${i}" aria-label="Bookmark">${S.bm.includes(i)?"★":"☆"}</button>`;
+/* ===== ACTIONS ===== */
+const act={
+ th(v){S.th=v;theme();save();go()},
+ bm(v){v=+v;const k=S.bm.indexOf(v);k<0?S.bm.push(v):S.bm.splice(k,1);save();go()},
+ qt(v){V.t=v;V.d="all";V.n="all";Q=null;location.hash="mcq";act.mstart()},
+ mfull(){V.t="all";V.d="all";V.n="all";V.ids=null;act.mstart()},
+ mstart(){let ids=V.ids||F.map((_,i)=>i).filter(i=>(V.t=="all"||F[i].t==V.t)&&(V.d=="all"||F[i].d==V.d));V.ids=null;ids=sh(ids).slice(0,V.n=="all"?999:+V.n);if(!ids.length)return;Q={list:ids.map(mk),k:0,score:0,pick:null,miss:[]};go()},
+ pick(v){if(Q.pick!==null)return;Q.pick=+v;const it=Q.list[Q.k],ok=it.ch[Q.pick].ok;rec(it.i,ok,ok?3:1);ok?Q.score++:Q.miss.push(it.i);go()},
+ mnext(){Q.k++;Q.pick=null;if(Q.k>=Q.list.length){S.log.push({d:day(),s:Q.score,n:Q.list.length});save()}go()},
+ qmiss(){V.ids=Q.miss;V.n="all";act.mstart()},mnew(){Q=null;go()},
+ bmq(){V.ids=[...S.bm];location.hash="mcq";Q=null;act.mstart()},
+  rt(v){V.rt=v;V.rf="all";RC=null;location.hash="recall";act.rstart()},
+ rstart(){const ids=F.map((_,i)=>i).filter(i=>(V.rt=="all"||F[i].t==V.rt)&&(V.rf=="all"||(V.rf=="miss"?missed(i):S.bm.includes(i))));if(!ids.length){V.rf="all";return go()}RC={q:sh(ids),m:"RC",show:0,n:0,txt:""};go()},
+ rmissed(){V.rf="miss";act.rstart()},
+ vstart(){RV={q:[...sh(due()),...sh(fresh()).slice(0,S.np)],m:"RV",show:0,n:0,txt:""};go()},
+ fshow(m){const x=FX(m);x.txt=($("#ra")||{}).value||"";x.show=1;go()},
+ ftry(m){const x=FX(m);x.show=0;x.txt="";go()},
+ fnew(m){m=="RC"?RC=null:RV=null;go()},
+ rate(v){const x=FX(v.slice(0,2)),r=+v[2],i=x.q.shift();rec(i,r>1,r);x.n++;if(r==1)x.q.push(i);x.show=0;x.txt="";go()},
+ imp(){try{const o=JSON.parse($("#bk").value);if(typeof o!="object"||!o)throw 0;Object.assign(S,o);save();theme();$("#msg").textContent=" Imported ✓"}catch(e){$("#msg").textContent=" That backup could not be read."}},
+ reset(){if(!V.rs){V.rs=1;return go()}S={th:S.th,p:{},bm:[],d:{},log:[],np:10};V.rs=0;Q=RV=RC=null;save();go()}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&act[b.dataset.a])act[b.dataset.a](b.dataset.v)});
+document.addEventListener("change",e=>{const k=e.target.dataset.s;if(!k)return;if(k=="np"){S.np=Math.max(0,+e.target.value||0);save()}else V[k]=e.target.value});
+/* ===== ROUTER ===== */
+const NAV=[["home","🏠 Home"],["subjects","📚 Subjects"],["mcq","📝 MCQ"],["recall","💭 Recall"],["review","🔁 Review"],["bookmarks","⭐ Bookmarks"],["results","📊 Results"],["settings","⚙️ Settings"]];
+function go(){const p=(location.hash||"#home").slice(1),pg=pages[p]?p:"home";
+ $("#nav").innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${k==pg?"on":""}">${l}</a>`).join("");app.innerHTML=pages[pg]();
+}
+addEventListener("hashchange",()=>{go();scrollTo(0,0)});
+if(matchMedia)matchMedia("(prefers-color-scheme:dark)").addEventListener&&matchMedia("(prefers-color-scheme:dark)").addEventListener("change",theme);
+theme();go();
+</script></body></html>
